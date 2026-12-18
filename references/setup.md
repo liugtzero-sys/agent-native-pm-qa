@@ -4,6 +4,8 @@
 
 ## 先选需要的能力
 
+并行版使用当前会话提供的子代理能力，无需另装并行服务。检查能否创建和继续子任务、传入指定模型，以及代理是否能访问本题获准的只读工具。工具不可用时按[并行取证指南](parallel.md)调整分工，不跳过验证。
+
 | 要做的事 | 安装或开通什么 | 没有时能确认什么 |
 |---|---|---|
 | 阅读项目、Astra 主答 | 可访问仓库的 Codex、Git、Astra 6.3 High | 只能分析已提供的材料 |
@@ -17,7 +19,7 @@ DBX 和 Elasticsearch 是两个独立的本机 MCP 服务。Codex 用 stdio 启�
 
 ## 1. 装入 Skill 与基础工具
 
-1. 将仓库根目录命名为 `agent-native-pm-qa`，放入 [Codex 标准仓库技能目录](https://developers.openai.com/codex/skills/) `.agents/skills/`。若当前客户端已能发现本项目的 `.codex/skills/`，也可沿用该位置。选一个可被当前客户端发现的位置，避免重复安装。确认目录下直接有 `SKILL.md`。重新打开项目，在新会话里选择 `$agent-native-pm-qa`。
+1. 将仓库根目录命名为 `agent-native-pm-qa-sub-agent`，放入 [Codex 标准仓库技能目录](https://developers.openai.com/codex/skills/) `.agents/skills/`。若当前客户端已能发现本项目的 `.codex/skills/`，也可沿用该位置。选一个可被当前客户端发现的位置，避免重复安装。确认目录下直接有 `SKILL.md`。重新打开项目，在新会话里选择 `$agent-native-pm-qa-sub-agent`。
 2. 已有 Codex 客户端时先检查终端能否执行 `codex --version`。复核脚本按 PATH 查找 CLI。若桌面端已带 CLI，优先用配套版本。缺少工具时从公司软件中心安装 Git、Python 3.11+ 和受支持的 Node.js LTS（含 npm），或在已配置 Homebrew 的 macOS 上按需执行下面的命令。仅部署纯代码答疑时可跳过不相关项。
 3. 在负责启动 Codex 的同一用户环境检查路径。Node.js 同时供 ES MCP 与飞书 CLI 安装使用。复核脚本仅依赖 Python 标准库。
 
@@ -38,9 +40,9 @@ command -v codex
 示例以项目根为当前目录。在后续命令中复用下面的变量，按实际安装位置调整。
 
 ```bash
-SKILL_DIR="$PWD/.agents/skills/agent-native-pm-qa"
+SKILL_DIR="$PWD/.agents/skills/agent-native-pm-qa-sub-agent"
 if [ ! -f "$SKILL_DIR/SKILL.md" ]; then
-  SKILL_DIR="$PWD/.codex/skills/agent-native-pm-qa"
+  SKILL_DIR="$PWD/.codex/skills/agent-native-pm-qa-sub-agent"
 fi
 PYTHON="$(command -v python3)"
 CONFIG_HOME="${CODEX_HOME:-$HOME/.codex}"
@@ -152,7 +154,7 @@ lark-cli docs +search --as user --query '产品定位' --page-size 1
 
 执行 `codex mcp list` 确认需要的服务为 enabled。列表只能确认已注册。新开会话做只读验证，可把下面这段交给 Codex。
 
-> 请按 agent-native-pm-qa 的 setup.md 只做环境自检。检查命令是否可用和 MCP 工具是否可见，分别执行第 4 节的测试库只读查询、第 5 节不返回日志正文的查询，检查飞书是否有搜索权限。只报告通过、缺失、失败原因和下一步。不要显示配置全文、凭据、个人数据或日志，不启动业务服务、不造数、不向复核模型发送代码。
+> 请按 agent-native-pm-qa-sub-agent 的 setup.md 只做环境自检。检查命令是否可用和 MCP 工具是否可见，分别执行第 4 节的测试库只读查询、第 5 节不返回日志正文的查询，检查飞书是否有搜索权限。只报告通过、缺失、失败原因和下一步。不要显示配置全文、凭据、个人数据或日志，不启动业务服务、不造数、不向复核模型发送代码。
 
 | 现象 | 优先检查 |
 |---|---|
