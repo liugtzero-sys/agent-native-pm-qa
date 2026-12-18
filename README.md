@@ -1,25 +1,37 @@
-# agent-native-pm-qa
+# agent-native-pm-qa-sub-agent
 
 帮助产品经理查清一项功能为什么这样表现、某句话触发了哪个 Agent，以及用户条件变化后结果是否不同。默认输出几个可直接转发的编号短问答，见[虚构排课案例](references/example.md)。
 
 ## 安装与使用
 
-在目标项目根目录执行以下命令。已有同名内部版时，请先确认保留哪个版本，避免覆盖本地配置或重复加载。
+这是 `sub-agent` 分支中的并行版。可与 `main` 的原版并存。请在目标项目根目录执行以下命令。
 
 ```bash
-git clone https://github.com/liugtzero-sys/agent-native-pm-qa.git .agents/skills/agent-native-pm-qa
+git clone --branch sub-agent --single-branch https://github.com/liugtzero-sys/agent-native-pm-qa.git .agents/skills/agent-native-pm-qa-sub-agent
 ```
 
 按[安装与自检指南](references/setup.md)准备当前问题所需的工具。重新打开项目，在会话中输入技能名和问题。
 
 ```text
-$agent-native-pm-qa 为什么周三安排了下肢训练？没有器械的用户会收到器械课吗？
+$agent-native-pm-qa-sub-agent 为什么周三安排了下肢训练？没有器械的用户会收到器械课吗？
 ```
 
 ## 两次确认
 
 1. 先举一个项目中的例子，请你确认场景。比如“你问的是 Agent 创建训练计划后如何排课，还是用户主动修改计划时如何调整课程？”你可以直接说明操作。
 2. 确认场景后，模型会说明建议和原因，再请你选择“用 IDEA Debug 实跑”或“只查代码、配置和已有记录”。两次都会等你答复，模型不会代选。若调试受阻，由你决定补齐条件还是改用只读。
+
+## 哪些工作可以同时做
+
+两次确认完成后，主会话按[并行取证指南](references/parallel.md)把能独立核对的资料交给不同子代理。示例流程如下。
+
+| 阶段 | 如何执行 |
+|---|---|
+| 项目走读 | 代码路径、业务资料、表结构与日志映射可以同时核对 |
+| 现场验证 | 只有主会话操作 IDEA、准备数据和发请求。取得样本标识后，数据库与日志可并查 |
+| 核验与交付 | 主会话核对证据，Astra 修订初答，DeepSeek 先独立作答再对照，最后统一裁决 |
+
+缺少并行能力时沿用相同检查逐项执行。简单问题可直接查证。实际耗时取决于资料、权限、并发名额和工具响应，使用更多代理也会增加模型用量。
 
 ## 工作方式
 
